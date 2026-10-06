@@ -21,6 +21,19 @@ def validar_senha(senha):
     return bool(senha) and len(senha) >= 6
 
 
+def gerar_token(usuario):
+    exp = datetime.now(timezone.utc) + timedelta(hours=current_app.config["JWT_EXP_HOURS"])
+    token_payload = {"sub": usuario.id, "email": usuario.email, "exp": exp}
+    return jwt.encode(token_payload, current_app.config["SECRET_KEY"], algorithm="HS256")
+
+
+def usuario_com_permissoes(usuario):
+    return {
+        **usuario.to_dict(),
+        "isAdmin": usuario.email in current_app.config["ADMIN_EMAILS"],
+    }
+
+
 @auth_bp.route("/register", methods=["POST"])
 def register():
     payload = request.get_json(silent=True) or {}
@@ -49,10 +62,16 @@ def register():
     db.session.add(novo_usuario)
     db.session.commit()
 
+    # A conta já nasce "logada": devolvemos um token igual ao do /login,
+    # para o frontend poder seguir direto para o questionário do cadastro
+    # sem pedir pra pessoa logar de novo.
     return response(
         "success",
         "Usuário cadastrado com sucesso.",
-        data=novo_usuario.to_dict(),
+        data={
+            "token": gerar_token(novo_usuario),
+            "usuario": usuario_com_permissoes(novo_usuario),
+        },
         http_code=201,
     )
 
@@ -76,19 +95,12 @@ def login():
     if not senha_confere:
         return response("error", "E-mail ou senha incorretos.", http_code=401)
 
-    exp = datetime.now(timezone.utc) + timedelta(hours=current_app.config["JWT_EXP_HOURS"])
-    token_payload = {"sub": usuario.id, "email": usuario.email, "exp": exp}
-    token = jwt.encode(token_payload, current_app.config["SECRET_KEY"], algorithm="HS256")
-
     return response(
         "success",
         "Login realizado com sucesso.",
         data={
-            "token": token,
-            "usuario": {
-                **usuario.to_dict(),
-                "isAdmin": usuario.email in current_app.config["ADMIN_EMAILS"],
-            },
+            "token": gerar_token(usuario),
+            "usuario": usuario_com_permissoes(usuario),
         },
         http_code=200,
     )

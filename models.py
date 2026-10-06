@@ -47,6 +47,45 @@ class Material(db.Model):
         }
 
 
+class QuestionarioResposta(db.Model):
+    __tablename__ = "questionario_respostas"
+
+    id = db.Column(db.Integer, primary_key=True)
+    usuario_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"), nullable=False, unique=True)
+
+    # Perguntas abertas — sempre respondidas, parte obrigatória do cadastro
+    mulheres_cientistas = db.Column(db.Text, nullable=False)
+    mudancas_ambiente_escolar = db.Column(db.Text, nullable=False)
+    como_curso_ajuda = db.Column(db.Text, nullable=False)
+    sugestoes = db.Column(db.Text, nullable=False)
+
+    # Perguntas de múltipla escolha — opcionais
+    importancia_representatividade = db.Column(db.String(60), nullable=True)
+    frequencia_discussao = db.Column(db.String(60), nullable=True)
+    materiais_didaticos_adequados = db.Column(db.String(60), nullable=True)
+    barreiras = db.Column(db.String(400), nullable=True)  # salvas separadas por vírgula
+    nivel_conhecimento = db.Column(db.String(60), nullable=True)
+    necessidade_formacao = db.Column(db.String(60), nullable=True)
+
+    criado_em = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "usuarioId": self.usuario_id,
+            "mulheresCientistas": self.mulheres_cientistas,
+            "mudancasAmbienteEscolar": self.mudancas_ambiente_escolar,
+            "comoCursoAjuda": self.como_curso_ajuda,
+            "sugestoes": self.sugestoes,
+            "importanciaRepresentatividade": self.importancia_representatividade,
+            "frequenciaDiscussao": self.frequencia_discussao,
+            "materiaisDidaticosAdequados": self.materiais_didaticos_adequados,
+            "barreiras": [b.strip() for b in self.barreiras.split(",")] if self.barreiras else [],
+            "nivelConhecimento": self.nivel_conhecimento,
+            "necessidadeFormacao": self.necessidade_formacao,
+        }
+
+
 class LabXchangeItem(db.Model):
     __tablename__ = "labxchange_itens"
 

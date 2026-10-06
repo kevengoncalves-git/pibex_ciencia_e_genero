@@ -10,7 +10,7 @@
 </head>
 <body>
 
-<div class="container">
+<div class="container container-wide">
 
   <a href="/" class="btn-back">&larr; Voltar para o início</a>
 
@@ -21,7 +21,8 @@
       <p>Plataforma Ciência e Gênero</p>
     </div>
 
-    <form class="card-body" id="cadastroForm" novalidate>
+    <!-- PASSO 1: dados da conta -->
+    <form class="card-body cadastro-step" id="cadastroForm" novalidate>
 
       <div class="alert" id="alertBox"></div>
 
@@ -55,11 +56,123 @@
 
     </form>
 
+    <!-- PASSO 2: perguntas abertas (obrigatórias) -->
+    <form class="card-body cadastro-step" id="questionarioAbertoForm" style="display:none;" novalidate>
+
+      <div class="step-intro">
+        <h3>Quase lá!</h3>
+        <p>Antes de concluir, responda ao questionário sobre Ciência e Gênero.</p>
+      </div>
+
+      <div class="alert" id="questionarioAlertBox"></div>
+
+      <label for="q_mulheresCientistas">Você conhece exemplos de mulheres cientistas históricas ou contemporâneas? Se sim, cite algumas que já mencionou ou gostaria de mencionar em sala de aula.</label>
+      <textarea id="q_mulheresCientistas" rows="3" required></textarea>
+
+      <label for="q_mudancasAmbienteEscolar">Em sua opinião, quais mudanças podem ser feitas no ambiente escolar para incentivar a participação feminina nas áreas científicas?</label>
+      <textarea id="q_mudancasAmbienteEscolar" rows="3" required></textarea>
+
+      <label for="q_comoCursoAjuda">Como este curso pode te ajudar a abordar a questão de gênero e representatividade nas ciências em suas aulas?</label>
+      <textarea id="q_comoCursoAjuda" rows="3" required></textarea>
+
+      <label for="q_sugestoes">Deixe suas sugestões, dúvidas ou comentários sobre o tema e o curso:</label>
+      <textarea id="q_sugestoes" rows="3" required></textarea>
+
+      <button type="submit" id="continuarBtn">Continuar</button>
+
+    </form>
+
+    <!-- PASSO 3: pergunta sim/não sobre as questões extras -->
+    <div class="card-body cadastro-step" id="stepPerguntaExtra" style="display:none;">
+      <div class="step-intro">
+        <h3>Mais uma coisa</h3>
+        <p>Gostaria de responder também a algumas perguntas rápidas de múltipla escolha? É opcional.</p>
+      </div>
+      <div class="extra-choice-buttons">
+        <button type="button" class="btn-outline-choice" id="recusarExtrasBtn">Não, finalizar</button>
+        <button type="button" class="btn-gradient-choice" id="aceitarExtrasBtn">Sim, quero responder</button>
+      </div>
+    </div>
+
+    <!-- PASSO 4: perguntas extras de múltipla escolha (opcionais) -->
+    <form class="card-body cadastro-step" id="questionarioExtraForm" style="display:none;" novalidate>
+
+      <div class="alert" id="questionarioExtraAlertBox"></div>
+
+      <fieldset class="question-group">
+        <legend>1. Qual é a importância, em sua opinião, de abordar a representatividade feminina nas ciências no ensino fundamental?</legend>
+        <label class="option-row"><input type="radio" name="importancia" value="Muito importante"> Muito importante</label>
+        <label class="option-row"><input type="radio" name="importancia" value="Importante"> Importante</label>
+        <label class="option-row"><input type="radio" name="importancia" value="Moderadamente importante"> Moderadamente importante</label>
+        <label class="option-row"><input type="radio" name="importancia" value="Pouco importante"> Pouco importante</label>
+        <label class="option-row"><input type="radio" name="importancia" value="Sem importância"> Sem importância</label>
+      </fieldset>
+
+      <fieldset class="question-group">
+        <legend>2. Com que frequência você inclui discussões sobre a participação feminina na ciência em suas aulas?</legend>
+        <label class="option-row"><input type="radio" name="frequencia" value="Sempre"> Sempre</label>
+        <label class="option-row"><input type="radio" name="frequencia" value="Frequentemente"> Frequentemente</label>
+        <label class="option-row"><input type="radio" name="frequencia" value="Ocasionalmente"> Ocasionalmente</label>
+        <label class="option-row"><input type="radio" name="frequencia" value="Raramente"> Raramente</label>
+        <label class="option-row"><input type="radio" name="frequencia" value="Nunca"> Nunca</label>
+      </fieldset>
+
+      <fieldset class="question-group">
+        <legend>3. Você acredita que o tema "Ciência e Gênero" é bem representado nos materiais didáticos que utiliza?</legend>
+        <label class="option-row"><input type="radio" name="materiaisDidaticos" value="Sim, de forma adequada"> Sim, de forma adequada</label>
+        <label class="option-row"><input type="radio" name="materiaisDidaticos" value="Em partes"> Em partes</label>
+        <label class="option-row"><input type="radio" name="materiaisDidaticos" value="Não, é pouco abordado"> Não, é pouco abordado</label>
+        <label class="option-row"><input type="radio" name="materiaisDidaticos" value="Não sei avaliar"> Não sei avaliar</label>
+      </fieldset>
+
+      <fieldset class="question-group">
+        <legend>4. Quais das seguintes barreiras você acredita que ainda influenciam a baixa participação feminina na ciência? (Marque todas que se aplicam)</legend>
+        <label class="option-row"><input type="checkbox" name="barreiras" value="Estereótipos de gênero"> Estereótipos de gênero</label>
+        <label class="option-row"><input type="checkbox" name="barreiras" value="Falta de incentivo e apoio nas escolas"> Falta de incentivo e apoio nas escolas</label>
+        <label class="option-row"><input type="checkbox" name="barreiras" value="Ausência de modelos e referências femininas"> Ausência de modelos e referências femininas</label>
+        <label class="option-row"><input type="checkbox" name="barreiras" value="Expectativas sociais e culturais"> Expectativas sociais e culturais</label>
+        <label class="option-row"><input type="checkbox" name="barreiras" value="Desigualdade de oportunidades"> Desigualdade de oportunidades</label>
+        <label class="option-row option-row-outros">
+          <input type="checkbox" id="barreirasOutrosCheck"> Outros:
+          <input type="text" id="barreirasOutrosTexto" class="inline-text-input" placeholder="Especifique" disabled>
+        </label>
+      </fieldset>
+
+      <fieldset class="question-group">
+        <legend>7. Como você classificaria seu nível de conhecimento sobre a história da participação feminina na ciência?</legend>
+        <label class="option-row"><input type="radio" name="nivelConhecimento" value="Avançado"> Avançado</label>
+        <label class="option-row"><input type="radio" name="nivelConhecimento" value="Intermediário"> Intermediário</label>
+        <label class="option-row"><input type="radio" name="nivelConhecimento" value="Básico"> Básico</label>
+        <label class="option-row"><input type="radio" name="nivelConhecimento" value="Necessito de mais conhecimento"> Necessito de mais conhecimento</label>
+      </fieldset>
+
+      <fieldset class="question-group">
+        <legend>8. Você sente necessidade de formação ou apoio para integrar o tema "Ciência e Gênero" nas suas aulas?</legend>
+        <label class="option-row"><input type="radio" name="necessidadeFormacao" value="Sim, muito"> Sim, muito</label>
+        <label class="option-row"><input type="radio" name="necessidadeFormacao" value="Sim, um pouco"> Sim, um pouco</label>
+        <label class="option-row"><input type="radio" name="necessidadeFormacao" value="Não, consigo abordar o tema sozinho(a)"> Não, consigo abordar o tema sozinho(a)</label>
+        <label class="option-row"><input type="radio" name="necessidadeFormacao" value="Não considero necessário"> Não considero necessário</label>
+      </fieldset>
+
+      <button type="submit" id="finalizarExtrasBtn">Finalizar cadastro</button>
+
+    </form>
+
+    <!-- PASSO 5: concluído -->
+    <div class="card-body cadastro-step" id="stepConcluido" style="display:none;">
+      <div class="step-intro step-intro-success">
+        <span class="step-success-icon">✅</span>
+        <h3>Cadastro concluído!</h3>
+        <p>Obrigado por participar. Redirecionando...</p>
+      </div>
+    </div>
+
   </div>
 
 </div>
 
 <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cadastro.js') }}"></script>
 
 </body>
 </html>

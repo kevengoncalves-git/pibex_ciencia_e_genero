@@ -12,6 +12,7 @@ from models import LabXchangeItem
 from auth_routes import auth_bp
 from materiais_routes import materiais_bp
 from labxchange_routes import labxchange_bp
+from questionario_routes import questionario_bp
 
 
 def _seed_labxchange_curated():
@@ -151,6 +152,7 @@ def create_app():
     app.register_blueprint(auth_bp)
     app.register_blueprint(materiais_bp)
     app.register_blueprint(labxchange_bp)
+    app.register_blueprint(questionario_bp)
 
     # ---- Páginas do site (frontend já existente) ----
     @app.route("/")

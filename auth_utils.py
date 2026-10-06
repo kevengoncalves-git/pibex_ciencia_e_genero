@@ -21,6 +21,23 @@ def get_token_payload():
         return None
 
 
+def login_required(view_func):
+    """Bloqueia a rota se não houver um token válido — qualquer usuário
+    autenticado passa (diferente de admin_required, que também exige
+    estar na lista ADMIN_EMAILS)."""
+
+    @wraps(view_func)
+    def wrapper(*args, **kwargs):
+        payload = get_token_payload()
+        if not payload:
+            return response(
+                "error", "Sessão inválida ou expirada. Faça login novamente.", http_code=401
+            )
+        return view_func(*args, **kwargs)
+
+    return wrapper
+
+
 def admin_required(view_func):
     """Bloqueia a rota se o token for inválido/expirado ou se o e-mail
     do usuário não estiver na lista ADMIN_EMAILS do .env."""

@@ -61,8 +61,23 @@ if (cadastroForm) {
         return;
       }
 
-      showAlert("Cadastro realizado com sucesso! Redirecionando para o login...", "success");
-      setTimeout(() => (window.location.href = "/login"), 1500);
+      // A conta já nasce logada (o /api/register agora devolve token +
+      // usuario, igual ao /api/login) — guardamos a sessão de uma vez.
+      if (data.data && data.data.token) {
+        localStorage.setItem("token", data.data.token);
+        localStorage.setItem("usuario", JSON.stringify(data.data.usuario));
+      }
+
+      hideAlert();
+
+      // Se a página tiver o próximo passo do cadastro (questionário),
+      // avança para ele em vez de redirecionar. Ver cadastro.js.
+      if (typeof window.iniciarQuestionarioCadastro === "function") {
+        window.iniciarQuestionarioCadastro();
+      } else {
+        showAlert("Cadastro realizado com sucesso! Redirecionando...", "success");
+        setTimeout(() => (window.location.href = "/home"), 1200);
+      }
     } catch (err) {
       showAlert("Erro de conexão com o servidor. Tente novamente.");
     } finally {
