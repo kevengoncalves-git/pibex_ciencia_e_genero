@@ -3,13 +3,17 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-
 def _normalizar_database_url(url):
-    """Alguns provedores (Render, Heroku, etc.) fornecem a URL do Postgres
-    com o prefixo antigo 'postgres://', que o SQLAlchemy 1.4+ não aceita
-    mais. Aqui convertemos para 'postgresql://' automaticamente."""
-    if url and url.startswith("postgres://"):
-        return url.replace("postgres://", "postgresql://", 1)
+    """Normaliza a URL do Postgres para usar sempre o driver psycopg2 (o que
+    está no requirements.txt), independente do prefixo que o provedor
+    fornecer: 'postgres://' (antigo, não aceito pelo SQLAlchemy 1.4+),
+    'postgresql://' ou 'postgresql+psycopg://' (driver psycopg v3, que
+    não está instalado)."""
+    if not url:
+        return url
+    for prefixo in ("postgres://", "postgresql+psycopg://", "postgresql://"):
+        if url.startswith(prefixo):
+            return "postgresql+psycopg2://" + url[len(prefixo):]
     return url
 
 
