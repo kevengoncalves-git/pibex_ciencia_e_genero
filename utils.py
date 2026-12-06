@@ -73,12 +73,21 @@ def _salvar_no_cloudinary(file_storage, subpasta, extensao):
     # arquivos como PDF/DOC/PPT (resource_type="raw").
     resource_type = "image" if extensao in EXTENSOES_IMAGEM else "raw"
 
+    opcoes = {
+        "folder": f"ciencia-e-genero/{subpasta}",
+        "resource_type": resource_type,
+    }
+
+    # Para arquivos "raw", o Cloudinary só preserva a extensão se ela fizer
+    # parte do public_id (imagens, ao contrário, NÃO levam extensão). Sem isso,
+    # o download sai com um nome aleatório e sem ".pdf".
+    if resource_type == "raw":
+        nome_original = file_storage.filename.rsplit(".", 1)[0]
+        base = secure_filename(nome_original) or "arquivo"
+        opcoes["public_id"] = f"{uuid.uuid4().hex}_{base}.{extensao}"
+
     try:
-        resultado = cloudinary.uploader.upload(
-            file_storage,
-            folder=f"ciencia-e-genero/{subpasta}",
-            resource_type=resource_type,
-        )
+        resultado = cloudinary.uploader.upload(file_storage, **opcoes)
     except Exception as erro:
         raise UploadFalhou(f"Falha ao enviar o arquivo para o Cloudinary: {erro}")
 
