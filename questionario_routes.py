@@ -1,9 +1,11 @@
-from flask import Blueprint, request
+from datetime import datetime
+from flask import Blueprint, request, send_file
 
 from extensions import db
 from models import QuestionarioResposta
 from utils import response
-from auth_utils import login_required, get_token_payload
+from auth_utils import login_required, admin_required, get_token_payload
+from planilha_questionario import gerar_planilha_respostas  # ajuste o nome do arquivo se necessário
 
 questionario_bp = Blueprint("questionario", __name__, url_prefix="/api")
 
@@ -64,4 +66,18 @@ def responder_questionario():
         "Respostas registradas com sucesso.",
         data=nova_resposta.to_dict(),
         http_code=201,
+    )
+
+@questionario_bp.route("/questionario/exportar", methods=["GET"])
+@admin_required
+def exportar_questionario():
+    respostas = QuestionarioResposta.query.order_by(QuestionarioResposta.id.asc()).all()
+    buffer = gerar_planilha_respostas(respostas)
+    nome_arquivo = f"respostas_questionario_{datetime.utcnow():%Y%m%d_%H%M}.xlsx"
+
+    return send_file(
+        buffer,
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        as_attachment=True,
+        download_name=nome_arquivo,
     )

@@ -128,6 +128,46 @@ if (loginForm) {
   });
 }
 
+// ---- EXPORTAÇÃO DO QUESTIONÁRIO (ADMIN) ----
+async function exportarQuestionarioExcel(button) {
+  const token = localStorage.getItem("token");
+  if (!token) return;
+
+  setLoading(button, true);
+  try {
+    const res = await fetch(`${API_BASE_URL}/questionario/exportar`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      alert(errData.message || "Não foi possível exportar a planilha.");
+      return;
+    }
+
+    const blob = await res.blob();
+    const disposition = res.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const filename = match ? match[1] : "respostas_questionario.xlsx";
+
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (err) {
+    alert("Erro de conexão ao baixar a planilha.");
+  } finally {
+    setLoading(button, false);
+  }
+}
+
 // ---- ESTADO DE LOGIN NA NAVBAR ----
 // Troca "Entrar / Inscreva-se" por "Olá, <primeiro nome>" quando já
 // existe um usuário logado (usado em home.html, materiais.html, etc.)
@@ -157,10 +197,23 @@ function renderAuthNav() {
   div.textContent = primeiroNomeRaw;
   const primeiroNome = div.innerHTML; // escapado
 
+  const adminBtnHtml = usuario.isAdmin
+    ? `<button type="button" class="btn-exportar-nav" id="exportarQuestionarioBtn" title="Baixar respostas do questionário (.xlsx)">
+         <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
+         <span>Exportar .xlsx</span>
+       </button>`
+    : "";
+
   navActions.innerHTML = `
+    ${adminBtnHtml}
     <span class="nav-greeting">Olá, ${primeiroNome}</span>
     <button type="button" class="btn-logout" id="logoutBtn">Sair</button>
   `;
+
+  if (usuario.isAdmin) {
+    const expBtn = document.getElementById("exportarQuestionarioBtn");
+    expBtn.addEventListener("click", () => exportarQuestionarioExcel(expBtn));
+  }
 
   document.getElementById("logoutBtn").addEventListener("click", logout);
 }
